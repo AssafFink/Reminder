@@ -21,3 +21,7 @@ export const SAVE_FAILED = 'השמירה נכשלה. נסו שוב'
 export const DELETE_FAILED = 'המחיקה נכשלה. נסו שוב'
 export const STORAGE_UNAVAILABLE = 'לא ניתן לגשת לתזכורות השמורות במכשיר'
 export const STORAGE_CORRUPT = 'לא ניתן לקרוא את התזכורות השמורות'
+
+export const UPDATE_READY = 'גרסה חדשה זמינה'
+export const INSTALL_ON_IPHONE =
+  "כדי שהתזכורות יישמרו, הוסיפו את האפליקציה למסך הבית לפני שתיצרו תזכורות: לחצו על כפתור השיתוף ובחרו 'הוספה למסך הבית'"

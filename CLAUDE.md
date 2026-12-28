@@ -59,4 +59,5 @@
 ## פקודות הרצה
 > Claude ממלא זאת ברגע שהאפליקציה יכולה לרוץ (בדרך כלל בסיום Milestone 1), ומעדכן אם משהו משתנה.
 - **הרצה (dev):** `npm run dev` (נפתח בכתובת `http://localhost:5173/Reminder/`)
+- **הרצת גרסת Production (לבדיקת התקנה, Offline ועדכון גרסה, שאינם פעילים ב-dev):** `npm run build` ואז `npm run preview` (נפתח בכתובת `http://localhost:4183/Reminder/`)
 - **בדיקות (test):** `npm run test -- --run`

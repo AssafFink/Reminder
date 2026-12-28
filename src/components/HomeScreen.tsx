@@ -1,4 +1,4 @@
-import type { RefObject } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import type { RemindersState } from '../hooks/useReminders'
 import { STORAGE_CORRUPT, STORAGE_UNAVAILABLE } from '../messages'
 import '../styles/home.css'
@@ -7,6 +7,7 @@ import { ReminderCard } from './ReminderCard'
 
 type HomeScreenProps = {
   state: RemindersState
+  banner: ReactNode
   addButtonRef: RefObject<HTMLButtonElement | null>
   // Each handler receives the pressed button, so focus can return to it.
   onAdd: (opener: HTMLElement) => void
@@ -14,13 +15,22 @@ type HomeScreenProps = {
   onReset: (opener: HTMLElement) => void
 }
 
-export function HomeScreen({ state, addButtonRef, onAdd, onDelete, onReset }: HomeScreenProps) {
+export function HomeScreen({
+  state,
+  banner,
+  addButtonRef,
+  onAdd,
+  onDelete,
+  onReset,
+}: HomeScreenProps) {
   return (
     <main className="home">
       <header className="home__header">
         <BellIcon size={48} />
         <h1>התזכורות שלי</h1>
       </header>
+
+      {banner}
 
       <button
         ref={addButtonRef}

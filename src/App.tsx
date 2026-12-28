@@ -1,10 +1,14 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AddReminderDialog } from './components/AddReminderDialog'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { DueReminderDialog } from './components/DueReminderDialog'
+import { HomeBanner } from './components/HomeBanner'
 import { HomeScreen } from './components/HomeScreen'
+import { useAppUpdate } from './hooks/useAppUpdate'
 import { useDialogHistory } from './hooks/useDialogHistory'
 import { useReminders } from './hooks/useReminders'
+import { INSTALL_ON_IPHONE, UPDATE_READY } from './messages'
+import { isInstalledOnIOS, shouldSuggestInstall } from './pwa/platform'
 
 type OpenDialog = { type: 'add' } | { type: 'delete'; id: string } | { type: 'reset' }
 
@@ -38,10 +42,53 @@ export function App() {
     wasAnyOpen.current = isAnyOpen
   }, [isAnyOpen])
 
+  const update = useAppUpdate(isAnyOpen)
+  // Held in memory only, so a dismissed message returns the next time the app is opened.
+  const [showUpdate, setShowUpdate] = useState(true)
+  const [showInstall, setShowInstall] = useState(() =>
+    shouldSuggestInstall(navigator.userAgent, isInstalledOnIOS()),
+  )
+
+  /** The pressed button disappears with its message, so focus needs a new place. */
+  function dismiss(hide: (value: false) => void) {
+    hide(false)
+    addButtonRef.current?.focus()
+  }
+
+  function renderBanner() {
+    if (update.isReady && showUpdate) {
+      const applyUpdate = () => {
+        dismiss(setShowUpdate)
+        update.apply()
+      }
+      return (
+        <HomeBanner
+          key="update"
+          text={UPDATE_READY}
+          actions={[
+            { label: 'עדכון', onClick: applyUpdate },
+            { label: 'לא עכשיו', onClick: () => dismiss(setShowUpdate) },
+          ]}
+        />
+      )
+    }
+    if (showInstall) {
+      return (
+        <HomeBanner
+          key="install"
+          text={INSTALL_ON_IPHONE}
+          actions={[{ label: 'לא עכשיו', onClick: () => dismiss(setShowInstall) }]}
+        />
+      )
+    }
+    return null
+  }
+
   return (
     <>
       <HomeScreen
         state={state}
+        banner={renderBanner()}
         addButtonRef={addButtonRef}
         onAdd={(opener) => openFrom(opener, { type: 'add' })}
         onDelete={(id, opener) => openFrom(opener, { type: 'delete', id })}

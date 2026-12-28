@@ -162,7 +162,7 @@ describe('adding a reminder', () => {
 
   it('requests persistent storage once, ignoring a refusal', async () => {
     const persist = vi.fn().mockRejectedValue(new Error('no'))
-    vi.stubGlobal('navigator', { storage: { persist } })
+    Object.defineProperty(navigator, 'storage', { configurable: true, value: { persist } })
     renderApp()
     for (const subject of ['א', 'ב']) {
       openForm()

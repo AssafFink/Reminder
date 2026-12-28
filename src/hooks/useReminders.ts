@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { validateDraft, type DraftErrors, type ReminderDraft } from '../domain/draft'
 import type { Reminder } from '../domain/reminder'
+import { acknowledgeInRound, updateRound, type Round } from '../domain/round'
+import { MAX_DELAY, nextDelay, startScheduler } from '../scheduler/reminderScheduler'
 import * as repository from '../storage/reminderRepository'
 
 export type RemindersState =
   | { status: 'ready'; reminders: Reminder[] }
   | { status: 'corrupt' }
   | { status: 'unavailable' }
+
+/** The due reminder on screen, and its place in the current round. */
+export type DueReminder = { reminder: Reminder; position: number; total: number }
+
+type View = { list: RemindersState; round: Round | null }
 
 export type CreateResult =
   | { ok: true }
@@ -19,6 +26,17 @@ function load(): RemindersState {
   return { status: result.error === 'corrupt' ? 'corrupt' : 'unavailable' }
 }
 
+function currentDue({ list, round }: View): DueReminder | null {
+  if (list.status !== 'ready' || !round) return null
+  const reminder = list.reminders.find(({ id }) => id === round.queue[0])
+  if (!reminder) return null
+  return {
+    reminder,
+    position: round.acknowledged + 1,
+    total: round.acknowledged + round.queue.length,
+  }
+}
+
 /** Best effort: a refusal or missing support changes nothing for the user. */
 function requestPersistentStorage() {
   try {
@@ -29,22 +47,43 @@ function requestPersistentStorage() {
 }
 
 export function useReminders() {
-  const [state, setState] = useState(load)
+  const [view, setView] = useState<View>(() => ({ list: load(), round: null }))
+  // The scheduler runs outside rendering, so it needs the latest view.
+  const latest = useRef(view)
+  const scheduler = useRef<ReturnType<typeof startScheduler> | null>(null)
   const persistRequested = useRef(false)
 
   useEffect(() => {
+    /** Re-reads the storage, so a reminder deleted meanwhile is never presented. */
+    function check(): number | null {
+      const { round } = latest.current
+      const list = load()
+      // A temporary failure must not take away a reminder that is already on screen.
+      if (list.status === 'unavailable' && round) return MAX_DELAY
+
+      const now = Date.now()
+      const reminders = list.status === 'ready' ? list.reminders : []
+      const canStart = document.visibilityState === 'visible'
+      latest.current = { list, round: updateRound(round, reminders, now, canStart) }
+      setView(latest.current)
+      return list.status === 'unavailable' ? MAX_DELAY : nextDelay(reminders, now)
+    }
+
+    const { run, stop } = (scheduler.current = startScheduler(check))
     const onStorage = (event: StorageEvent) => {
       // The key is null when another window cleared the whole storage.
-      if (event.key === repository.STORAGE_KEY || event.key === null) setState(load())
+      if (event.key === repository.STORAGE_KEY || event.key === null) run()
     }
     window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
+    return () => {
+      window.removeEventListener('storage', onStorage)
+      stop()
+    }
   }, [])
 
   /** The list changes only after a successful write. */
   function apply(result: repository.StorageResult): boolean {
-    if (result.ok) setState({ status: 'ready', reminders: result.reminders })
-    else if (result.error === 'corrupt') setState({ status: 'corrupt' })
+    if (result.ok || result.error === 'corrupt') scheduler.current?.run()
     return result.ok
   }
 
@@ -69,9 +108,19 @@ export function useReminders() {
     return { ok: true }
   }
 
+  /** Deletes a due reminder that the user confirmed, and moves on to the next one. */
+  function acknowledge(id: string): boolean {
+    const result = repository.remove(id)
+    const { list, round } = latest.current
+    if (result.ok && round) latest.current = { list, round: acknowledgeInRound(round, id) }
+    return apply(result)
+  }
+
   return {
-    state,
+    state: view.list,
+    due: currentDue(view),
     create,
+    acknowledge,
     remove: (id: string) => apply(repository.remove(id)),
     reset: () => apply(repository.reset()),
   }

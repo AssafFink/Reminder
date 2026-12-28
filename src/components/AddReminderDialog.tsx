@@ -9,10 +9,12 @@ import { ArrowRightIcon } from './icons'
 
 type AddReminderDialogProps = {
   onSave: (draft: ReminderDraft) => CreateResult
+  /** Hidden while a due reminder is shown, keeping its input. */
+  suspended: boolean
   onRequestClose: () => void
 }
 
-export function AddReminderDialog({ onSave, onRequestClose }: AddReminderDialogProps) {
+export function AddReminderDialog({ onSave, suspended, onRequestClose }: AddReminderDialogProps) {
   const id = useId()
   const subjectRef = useRef<HTMLInputElement>(null)
   const dateRef = useRef<HTMLInputElement>(null)
@@ -74,6 +76,7 @@ export function AddReminderDialog({ onSave, onRequestClose }: AddReminderDialogP
       className="add"
       labelledBy={`${id}-title`}
       initialFocus={subjectRef}
+      suspended={suspended}
       onRequestClose={onRequestClose}
     >
       <header className="add__header">

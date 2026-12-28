@@ -8,6 +8,8 @@ type ConfirmDialogProps = {
   confirmLabel: string
   /** Returns whether the action succeeded. */
   onConfirm: () => boolean
+  /** Hidden while a due reminder is shown, keeping its input. */
+  suspended: boolean
   onRequestClose: () => void
 }
 
@@ -16,6 +18,7 @@ export function ConfirmDialog({
   message,
   confirmLabel,
   onConfirm,
+  suspended,
   onRequestClose,
 }: ConfirmDialogProps) {
   const titleId = useId()
@@ -38,6 +41,7 @@ export function ConfirmDialog({
       className="modal"
       labelledBy={titleId}
       initialFocus={cancelRef}
+      suspended={suspended}
       onRequestClose={onRequestClose}
     >
       <h2 id={titleId}>{title}</h2>

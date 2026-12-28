@@ -1,0 +1,60 @@
+.home {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  max-inline-size: 480px;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  margin-inline: auto;
+  padding-block: calc(112px + env(safe-area-inset-top))
+    calc(140px + env(safe-area-inset-bottom));
+  padding-inline: max(var(--space-3), env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+/* Decorative photos sit behind the content and fade into the ivory page. */
+.home::before,
+.home::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  z-index: -1;
+  background-repeat: no-repeat;
+  background-size: cover;
+  pointer-events: none;
+}
+
+.home::before {
+  inset-block-start: 0;
+  block-size: calc(220px + env(safe-area-inset-top));
+  background-image: url('../assets/leaf-drops.webp');
+  background-position: center bottom;
+  mask-image: linear-gradient(to bottom, #000 35%, transparent);
+}
+
+.home::after {
+  inset-block-end: 0;
+  block-size: 200px;
+  background-image: url('../assets/bottom-leaves.webp');
+  background-position: center bottom;
+  mask-image: linear-gradient(to top, #000 55%, transparent);
+}
+
+.home__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin-block-end: var(--space-4);
+  color: var(--color-leaf);
+  text-align: center;
+}
+
+.home__list {
+  margin-block-start: var(--space-4);
+}
+
+.home__empty {
+  padding-block: var(--space-4);
+  text-align: center;
+}

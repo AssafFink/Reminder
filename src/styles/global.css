@@ -1,0 +1,109 @@
+/* Only the Hebrew and Latin subsets are bundled, to keep the offline size small. */
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('@fontsource-variable/rubik/files/rubik-hebrew-wght-normal.woff2') format('woff2');
+  unicode-range: U+20, U+2D, U+A0, U+307-308, U+5B0-5BC, U+5BE, U+5C1-5C2, U+5C7, U+5D0-5EA,
+    U+5F2-5F4, U+20AA, U+FB2A-FB36, U+FB38-FB3C, U+FB3E, U+FB40-FB41, U+FB43-FB44, U+FB46-FB4B;
+}
+
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301,
+    U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044,
+    U+20AC, U+2122, U+2212, U+2215;
+}
+
+:root {
+  --color-leaf: #1b5e20;
+  --color-leaf-pressed: #164c1a;
+  --color-ivory: #fff9ec;
+  --color-stone: #2f2f2f;
+
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+
+  --radius-button: 16px;
+  --shadow-soft: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ivory);
+  color: var(--color-stone);
+  font-family: 'Rubik', system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  color: var(--color-leaf);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-button);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button--primary {
+  background: var(--color-leaf);
+  box-shadow: var(--shadow-soft);
+  color: #fff;
+}
+
+.button--primary:active {
+  background: var(--color-leaf-pressed);
+  transform: scale(0.985);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-leaf);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      background-color 120ms ease,
+      transform 120ms ease;
+  }
+}

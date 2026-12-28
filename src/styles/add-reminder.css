@@ -1,0 +1,124 @@
+.add {
+  inline-size: 100%;
+  max-inline-size: 480px;
+  block-size: 100vh;
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--color-ivory);
+  color: var(--color-stone);
+}
+
+.add[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.add::backdrop {
+  background: var(--color-ivory);
+}
+
+/* The photo fades into the ivory surface, above the title. */
+.add::before {
+  content: '';
+  flex: none;
+  block-size: calc(168px + env(safe-area-inset-top));
+  background: url('../assets/stones-orchid.webp') center 78% / cover no-repeat;
+  mask-image: linear-gradient(to bottom, #000 65%, transparent);
+}
+
+.add__header {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  padding-block: var(--space-1);
+  padding-inline: var(--space-2);
+  text-align: center;
+}
+
+.add__form {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-1) calc(var(--space-3) + env(safe-area-inset-bottom));
+  padding-inline: max(var(--space-3), env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.field label {
+  font-weight: 500;
+}
+
+.field input {
+  appearance: none;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 52px;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-input);
+  border-radius: 12px;
+  background: #fffdf7;
+  color: inherit;
+  /* Below 16px, iOS zooms in when the field is focused. */
+  font: inherit;
+  text-align: start;
+}
+
+.field input::placeholder {
+  color: #6b6b6b;
+  opacity: 1;
+}
+
+/*
+ * Chrome sets the direction of these fields from the browser language, not from the page.
+ * Physical sides keep the value on the right and the native icon on the left either way.
+ */
+.field input:is([type='date'], [type='time']) {
+  position: relative;
+  text-align: right;
+}
+
+.field input::-webkit-date-and-time-value,
+.field input::-webkit-datetime-edit {
+  text-align: right;
+}
+
+.field input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset-block: 0;
+  left: 16px;
+  margin-block: auto;
+  margin-inline: 0;
+}
+
+.field input:focus-visible {
+  outline: 2px solid var(--color-leaf);
+  outline-offset: 1px;
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 1px var(--color-error);
+}
+
+.add__note {
+  font-size: 0.875rem;
+}
+
+.add__actions {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: auto;
+  padding-block-start: var(--space-1);
+}

@@ -1,0 +1,23 @@
+import type { DraftErrors } from './domain/draft'
+
+const INVALID_DATE_TIME = 'יש לבחור תאריך ושעה תקינים'
+
+export const SUBJECT_ERRORS: Record<NonNullable<DraftErrors['subject']>, string> = {
+  empty: 'יש להזין נושא',
+  'too-long': 'הנושא יכול להכיל עד 200 תווים',
+}
+
+export const DATE_ERRORS: Record<NonNullable<DraftErrors['date']>, string> = {
+  missing: INVALID_DATE_TIME,
+}
+
+export const TIME_ERRORS: Record<NonNullable<DraftErrors['time']>, string> = {
+  missing: INVALID_DATE_TIME,
+  invalid: INVALID_DATE_TIME,
+  past: 'יש לבחור מועד עתידי',
+}
+
+export const SAVE_FAILED = 'השמירה נכשלה. נסו שוב'
+export const DELETE_FAILED = 'המחיקה נכשלה. נסו שוב'
+export const STORAGE_UNAVAILABLE = 'לא ניתן לגשת לתזכורות השמורות במכשיר'
+export const STORAGE_CORRUPT = 'לא ניתן לקרוא את התזכורות השמורות'

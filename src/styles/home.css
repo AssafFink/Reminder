@@ -54,7 +54,47 @@
   margin-block-start: var(--space-4);
 }
 
-.home__empty {
+.home__message {
   padding-block: var(--space-4);
   text-align: center;
+}
+
+.home__cards {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  padding-inline-end: var(--space-1);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-card);
+  background: var(--color-ivory);
+  box-shadow: var(--shadow-soft);
+}
+
+.card__details {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.card h3 {
+  margin-block-end: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.card__due {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.card__due svg {
+  color: var(--color-leaf);
 }

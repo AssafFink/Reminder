@@ -1,0 +1,33 @@
+/* The page behind an open dialog must not scroll. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.modal {
+  inline-size: calc(100% - 2 * var(--space-3));
+  max-inline-size: 400px;
+  max-block-size: calc(100dvh - 2 * var(--space-3));
+  margin: auto;
+  padding: var(--space-4) var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-modal);
+  background: var(--color-ivory);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  color: var(--color-stone);
+  text-align: center;
+}
+
+.modal::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal > p {
+  margin-block-start: var(--space-2);
+}
+
+.modal__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}

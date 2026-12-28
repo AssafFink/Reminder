@@ -81,6 +81,20 @@ describe('production build', () => {
     expect(worker.match(/skipWaiting\(\)/g)).toHaveLength(1)
   })
 
+  it('handles notification presses in the worker, without scheduling there', async () => {
+    expect(worker).toMatch(/importScripts\("notification-click\.js"\)/)
+    const handler = await read('notification-click.js')
+    expect(handler).toContain('notificationclick')
+    expect(worker + handler).not.toMatch(/setInterval|showNotification/)
+    expect(handler).not.toContain('setTimeout')
+  })
+
+  it('never uses the notification constructor, which fails on phones', async () => {
+    for (const file of files.filter((name) => name.endsWith('.js'))) {
+      expect(await read(file)).not.toMatch(/new (window\.)?Notification\b/)
+    }
+  })
+
   it('loads its files from the published path only', async () => {
     const html = await read('index.html')
     const links = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(([, url]) => url)

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { add, list, remove, reset, STORAGE_KEY } from './reminderRepository'
+import { add, list, markNotified, remove, reset, STORAGE_KEY } from './reminderRepository'
 
 const make = (id: string, dueAt = 1_800_000_000_000) => ({
   id,
@@ -33,6 +33,19 @@ describe('reading and writing', () => {
     const setItem = vi.spyOn(Storage.prototype, 'setItem')
     expect(remove('gone')).toEqual({ ok: true, reminders: [make('a')] })
     expect(setItem).not.toHaveBeenCalled()
+  })
+
+  it('marks only the given reminder as notified', () => {
+    add(make('a'))
+    add(make('b'))
+    expect(markNotified('b', 5).ok).toBe(true)
+    expect(list()).toEqual({ ok: true, reminders: [make('a'), { ...make('b'), notifiedAt: 5 }] })
+  })
+
+  it('does not bring back a deleted reminder when marking it', () => {
+    add(make('a'))
+    markNotified('gone', 5)
+    expect(list()).toEqual({ ok: true, reminders: [make('a')] })
   })
 })
 

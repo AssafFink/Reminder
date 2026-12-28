@@ -7,7 +7,13 @@ import { HomeScreen } from './components/HomeScreen'
 import { useAppUpdate } from './hooks/useAppUpdate'
 import { useDialogHistory } from './hooks/useDialogHistory'
 import { useReminders } from './hooks/useReminders'
-import { INSTALL_ON_IPHONE, UPDATE_READY } from './messages'
+import {
+  INSTALL_ON_IPHONE,
+  NOTIFICATIONS_OFF,
+  NOTIFICATIONS_OFFER,
+  UPDATE_READY,
+} from './messages'
+import { askPermission, canAskPermission } from './notifications/systemNotifications'
 import { isInstalledOnIOS, shouldSuggestInstall } from './pwa/platform'
 
 type OpenDialog = { type: 'add' } | { type: 'delete'; id: string } | { type: 'reset' }
@@ -49,16 +55,28 @@ export function App() {
     shouldSuggestInstall(navigator.userAgent, isInstalledOnIOS()),
   )
 
+  const [notificationMessage, setNotificationMessage] = useState<'offer' | 'denied' | null>(() =>
+    canAskPermission() ? 'offer' : null,
+  )
+  const hasReminders = state.status === 'ready' && state.reminders.length > 0
+
   /** The pressed button disappears with its message, so focus needs a new place. */
-  function dismiss(hide: (value: false) => void) {
-    hide(false)
+  function dismiss(hide: () => void) {
+    hide()
     addButtonRef.current?.focus()
+  }
+
+  async function allowNotifications() {
+    const answer = askPermission()
+    dismiss(() => setNotificationMessage(null))
+    // Closing the browser's question without an answer counts as "not now".
+    if ((await answer) === 'denied') setNotificationMessage('denied')
   }
 
   function renderBanner() {
     if (update.isReady && showUpdate) {
       const applyUpdate = () => {
-        dismiss(setShowUpdate)
+        dismiss(() => setShowUpdate(false))
         update.apply()
       }
       return (
@@ -67,7 +85,7 @@ export function App() {
           text={UPDATE_READY}
           actions={[
             { label: 'עדכון', onClick: applyUpdate },
-            { label: 'לא עכשיו', onClick: () => dismiss(setShowUpdate) },
+            { label: 'לא עכשיו', onClick: () => dismiss(() => setShowUpdate(false)) },
           ]}
         />
       )
@@ -77,7 +95,30 @@ export function App() {
         <HomeBanner
           key="install"
           text={INSTALL_ON_IPHONE}
-          actions={[{ label: 'לא עכשיו', onClick: () => dismiss(setShowInstall) }]}
+          actions={[{ label: 'לא עכשיו', onClick: () => dismiss(() => setShowInstall(false)) }]}
+        />
+      )
+    }
+    if (notificationMessage === 'offer' && hasReminders) {
+      return (
+        <HomeBanner
+          key="offer"
+          text={NOTIFICATIONS_OFFER}
+          actions={[
+            { label: 'אפשר התראות', onClick: allowNotifications },
+            { label: 'לא עכשיו', onClick: () => dismiss(() => setNotificationMessage(null)) },
+          ]}
+        />
+      )
+    }
+    if (notificationMessage === 'denied') {
+      return (
+        <HomeBanner
+          key="denied"
+          text={NOTIFICATIONS_OFF}
+          actions={[
+            { label: 'הבנתי', onClick: () => dismiss(() => setNotificationMessage(null)) },
+          ]}
         />
       )
     }

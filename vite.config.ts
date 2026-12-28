@@ -50,6 +50,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
+        // Opens the app when a system notification is pressed.
+        importScripts: ['notification-click.js'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         // Lets the first visit work offline too, once everything is cached.

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { validateDraft, type DraftErrors, type ReminderDraft } from '../domain/draft'
 import type { Reminder } from '../domain/reminder'
 import { acknowledgeInRound, updateRound, type Round } from '../domain/round'
+import { createBackgroundNotifier } from '../notifications/backgroundNotifier'
+import { closeReminder } from '../notifications/systemNotifications'
 import { MAX_DELAY, nextDelay, startScheduler } from '../scheduler/reminderScheduler'
 import * as repository from '../storage/reminderRepository'
 
@@ -52,6 +54,8 @@ export function useReminders() {
   const latest = useRef(view)
   const scheduler = useRef<ReturnType<typeof startScheduler> | null>(null)
   const persistRequested = useRef(false)
+  // Remembers what was sent, so it must outlive the effect.
+  const [notify] = useState(createBackgroundNotifier)
 
   useEffect(() => {
     /** Re-reads the storage, so a reminder deleted meanwhile is never presented. */
@@ -63,9 +67,10 @@ export function useReminders() {
 
       const now = Date.now()
       const reminders = list.status === 'ready' ? list.reminders : []
-      const canStart = document.visibilityState === 'visible'
-      latest.current = { list, round: updateRound(round, reminders, now, canStart) }
+      const isVisible = document.visibilityState === 'visible'
+      latest.current = { list, round: updateRound(round, reminders, now, isVisible) }
       setView(latest.current)
+      if (!isVisible) notify(reminders, now)
       return list.status === 'unavailable' ? MAX_DELAY : nextDelay(reminders, now)
     }
 
@@ -79,7 +84,7 @@ export function useReminders() {
       window.removeEventListener('storage', onStorage)
       stop()
     }
-  }, [])
+  }, [notify])
 
   /** The list changes only after a successful write. */
   function apply(result: repository.StorageResult): boolean {
@@ -113,6 +118,7 @@ export function useReminders() {
     const result = repository.remove(id)
     const { list, round } = latest.current
     if (result.ok && round) latest.current = { list, round: acknowledgeInRound(round, id) }
+    if (result.ok) void closeReminder(id)
     return apply(result)
   }
 

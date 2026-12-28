@@ -25,3 +25,7 @@ export const STORAGE_CORRUPT = 'לא ניתן לקרוא את התזכורות �
 export const UPDATE_READY = 'גרסה חדשה זמינה'
 export const INSTALL_ON_IPHONE =
   "כדי שהתזכורות יישמרו, הוסיפו את האפליקציה למסך הבית לפני שתיצרו תזכורות: לחצו על כפתור השיתוף ובחרו 'הוספה למסך הבית'"
+export const NOTIFICATIONS_OFFER =
+  'רוצים לקבל התראות גם כשהאפליקציה ברקע? נושא התזכורת עשוי להופיע במסך הנעילה'
+export const NOTIFICATIONS_OFF =
+  'ההתראות כבויות. תזכורות שהגיע זמנן יוצגו כשתפתחו את האפליקציה'

@@ -80,6 +80,17 @@ export function remove(id: string): StorageResult {
   return remaining.length === current.reminders.length ? current : write(remaining)
 }
 
+/** Records a delivered system notification. A reminder deleted meanwhile stays deleted. */
+export function markNotified(id: string, notifiedAt: number): StorageResult {
+  const current = list()
+  if (!current.ok || !current.reminders.some((reminder) => reminder.id === id)) return current
+  return write(
+    current.reminders.map((reminder) =>
+      reminder.id === id ? { ...reminder, notifiedAt } : reminder,
+    ),
+  )
+}
+
 /** Replaces corrupt data only; data already repaired by another window is kept. */
 export function reset(): StorageResult {
   const current = list()
